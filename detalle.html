@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Monolith Inventory - Product Detail</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+    body { font-family: 'Inter', sans-serif; }
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        display: inline-block;
+        line-height: 1;
+        text-transform: none;
+        letter-spacing: normal;
+        word-wrap: normal;
+        white-space: nowrap;
+        direction: ltr;
+    }
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+    }
+    .ghost-border {
+        outline: 1px solid rgba(198, 202, 205, 0.25);
+        outline-offset: -1px;
+        border-radius: 12px;
+    }
+</style>
+<script id="tailwind-config">
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "surface-container-low": "#f2f4f6",
+                    "on-error": "#ffffff",
+                    "on-primary-fixed-variant": "#003ea8",
+                    "on-background": "#191c1e",
+                    "surface-bright": "#f7f9fb",
+                    "on-primary": "#ffffff",
+                    "on-secondary-fixed-variant": "#3a485b",
+                    "tertiary-fixed": "#ffddb8",
+                    "outline": "#76777d",
+                    "on-tertiary-fixed-variant": "#653e00",
+                    "inverse-surface": "#2d3133",
+                    "surface-container-highest": "#e0e3e5",
+                    "primary-container": "#00174b",
+                    "on-primary-fixed": "#00174b",
+                    "secondary-container": "#d5e3fc",
+                    "error-container": "#ffdad6",
+                    "tertiary-fixed-dim": "#ffb95f",
+                    "surface-container-high": "#e6e8ea",
+                    "tertiary-container": "#2a1700",
+                    "secondary": "#515f74",
+                    "on-secondary-container": "#57657a",
+                    "on-tertiary-fixed": "#2a1700",
+                    "tertiary": "#000000",
+                    "on-tertiary-container": "#b87500",
+                    "on-surface-variant": "#45464d",
+                    "primary-fixed-dim": "#b4c5ff",
+                    "secondary-fixed-dim": "#b9c7df",
+                    "background": "#f7f9fb",
+                    "primary": "#000000",
+                    "surface-tint": "#0053db",
+                    "surface-container": "#eceef0",
+                    "inverse-on-surface": "#eff1f3",
+                    "surface-container-lowest": "#ffffff",
+                    "on-secondary-fixed": "#0d1c2e",
+                    "surface": "#f7f9fb",
+                    "error": "#ba1a1a",
+                    "on-error-container": "#93000a",
+                    "outline-variant": "#c6c6cd",
+                    "inverse-primary": "#b4c5ff",
+                    "on-secondary": "#ffffff",
+                    "on-primary-container": "#497cff",
+                    "surface-variant": "#e0e3e5",
+                    "primary-fixed": "#dbe1ff",
+                    "surface-dim": "#d8dadc",
+                    "on-tertiary": "#ffffff",
+                    "on-surface": "#191c1e",
+                    "secondary-fixed": "#d5e3fc"
+                },
+                borderRadius: {
+                    DEFAULT: "0.5rem",
+                    lg: "0.75rem",
+                    xl: "1rem",
+                    "2xl": "1.25rem"
+                },
+                fontFamily: {
+                    headline: ["Inter"],
+                    body: ["Inter"],
+                    label: ["Inter"]
+                }
+            },
+        }
+    }
+</script>
+</head>
+<body class="bg-background text-on-surface min-h-screen">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest/80 backdrop-blur-md sticky top-0 z-40 w-full h-20 px-8 flex justify-between items-center border-b border-outline-variant/20 transition-colors">
+<div class="flex items-center gap-8">
+<span class="text-xl font-black tracking-tight text-on-surface">Monolith Inventory</span>
+<div class="hidden md:flex items-center gap-2">
+<a class="text-on-surface-variant font-medium hover:bg-surface-container-high transition-colors px-4 py-2 rounded-lg cursor-pointer" href="dashboard.html">Dashboard</a>
+<a class="text-on-surface-variant font-medium hover:bg-surface-container-high transition-colors px-4 py-2 rounded-lg cursor-pointer" href="catalogo.html">Product Catalog</a>
+<a class="text-on-surface font-bold bg-primary text-on-primary px-4 py-2 rounded-lg cursor-pointer" href="#">Product Detail</a>
+<a class="text-on-surface-variant font-medium hover:bg-surface-container-high transition-colors px-4 py-2 rounded-lg cursor-pointer" href="movimientos.html">Shipments</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2.5 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-full cursor-pointer outline-none">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2.5 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-full cursor-pointer outline-none">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-10 h-10 rounded-full bg-surface-container overflow-hidden ring-2 ring-outline-variant/50 cursor-pointer hover:ring-primary transition-all">
+<img alt="User profile" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDupIjOWFTQh-rnyUcZsDM3YRRamhhoZ2AVw6eJ-LNvQA1FymYsu4MRJAsoq9Dem8zCd1fqh5Fs1YJ9o_v6xu23l_fktwsNG9Dsg-N58niJdBXyDev9a3qMORT2LclymLHatcj04xzsu_cMV5SPHodrjNS6N_gYhi2ToWMTLwMUIwBmtwziO1NPdPIrpeB9HaGGIxVY72QRZu_QhJIcnCD54QybnlCDmdnZKRSaPAtfE5yJTBY_XhWXFIjmHB4Pp5r3s9pmG0QYeN4_"/>
+</div>
+</div>
+</header>
+<div class="flex">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-20 h-[calc(100vh-5rem)] w-64 bg-surface-container-lowest flex flex-col py-6 border-r border-outline-variant/20 hidden md:flex z-30">
+<div class="px-6 mb-10">
+<h1 class="text-xl font-black uppercase tracking-widest text-on-surface">Inventory Pro</h1>
+<p class="text-[10px] text-primary font-bold tracking-widest mt-1">ENTERPRISE TIER</p>
+</div>
+<nav class="flex-1 space-y-2 px-3">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg transition-all duration-200 cursor-pointer" href="dashboard.html">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-sm font-medium tracking-wide">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg transition-all duration-200 cursor-pointer" href="catalogo.html">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="text-sm font-medium tracking-wide">Product Catalog</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 border-l-4 border-primary text-primary bg-primary-fixed/30 rounded-r-lg transition-all ease-in-out cursor-pointer font-semibold" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="text-sm tracking-wide">Product Detail</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg transition-all duration-200 cursor-pointer" href="movimientos.html">
+<span class="material-symbols-outlined">local_shipping</span>
+<span class="text-sm font-medium tracking-wide">Shipments</span>
+</a>
+</nav>
+<div class="px-4 mt-auto space-y-1 pt-6 border-t border-outline-variant/10">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg transition-colors cursor-pointer" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="text-sm font-medium">Support</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:text-error hover:bg-error-container rounded-lg transition-colors cursor-pointer" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="text-sm font-medium">Log Out</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 md:ml-64 p-8">
+<!-- Header Section -->
+<div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<div class="flex items-center gap-2 text-on-surface-variant mb-3">
+<span class="material-symbols-outlined text-sm">arrow_back</span>
+<span class="text-xs font-bold tracking-widest uppercase cursor-pointer hover:text-primary transition-colors">SKU: IND-PMP-500-AC</span>
+</div>
+<h2 class="text-4xl font-extrabold tracking-tight text-on-surface">Industrial Pump AC-500</h2>
+<p class="text-on-surface-variant mt-2 max-w-2xl text-sm font-medium">High-performance hydraulic displacement unit for large-scale manufacturing infrastructure.</p>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 px-5 py-2.5 bg-surface-container-lowest text-on-surface border border-outline-variant/30 rounded-lg font-semibold text-sm hover:bg-surface-container-high transition-colors cursor-pointer shadow-sm">
+<span class="material-symbols-outlined text-lg">edit</span>
+                        Edit
+                    </button>
+<button class="flex items-center gap-2 px-5 py-2.5 bg-primary text-on-primary rounded-lg font-bold text-sm hover:bg-primary/90 transition-all cursor-pointer shadow-md">
+<span class="material-symbols-outlined text-lg">add_box</span>
+                        Adjust Stock
+                    </button>
+<button class="flex items-center gap-2 px-3 py-2.5 text-error hover:bg-error-container/30 rounded-lg transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-lg">delete</span>
+</button>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Product Visual & Specs (Left Column) -->
+<div class="lg:col-span-7 space-y-8">
+<!-- Hero Image Card -->
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm ghost-border">
+<div class="aspect-[16/9] w-full bg-surface-container-low relative group">
+<img alt="Industrial Pump" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAS3pMUYHAosGkfBU84KsHQWd4tncl98sIvl1HVxbEdwkeJFoG1AW-xHsXEUUlJXkcDtE9RWOzPIRbdBykVxlG0E7nypPGtP69EaqXDoPPyABBKPk9qbsarR_hdOkmeNcyJedV25WxXyMUTJxqmE3wFEdax1yhsNSpmnLi1u0cnamDEep6dDqWUeXbnB7htE6vmNGzh934XirT1rz0fOdsv5XCQ5NE_m_sgLqhruJ7W12Mgu0fHTktxeF8x6AW1CFjwdPSKx0z2uojs"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+<span class="text-white text-xs font-medium bg-black/20 backdrop-blur-md px-3 py-1.5 rounded-full">Primary Asset View</span>
+</div>
+</div>
+</div>
+<!-- Specifications Bento Block -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm ghost-border hover:-translate-y-1 hover:shadow-md transition-all duration-300">
+<h3 class="text-xs font-black uppercase tracking-widest text-on-surface-variant mb-5">Technical Specs</h3>
+<div class="space-y-4">
+<div class="flex justify-between items-center border-b border-outline-variant/10 pb-3">
+<span class="text-sm text-on-surface-variant font-medium">Flow Rate</span>
+<span class="text-sm font-bold">500 L/min</span>
+</div>
+<div class="flex justify-between items-center border-b border-outline-variant/10 pb-3">
+<span class="text-sm text-on-surface-variant font-medium">Operating Temp</span>
+<span class="text-sm font-bold">-20°C to +85°C</span>
+</div>
+<div class="flex justify-between items-center border-b border-outline-variant/10 pb-3">
+<span class="text-sm text-on-surface-variant font-medium">Pressure Rating</span>
+<span class="text-sm font-bold">120 Bar</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-sm text-on-surface-variant font-medium">Material</span>
+<span class="text-sm font-bold">Reinforced Steel</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm ghost-border hover:-translate-y-1 hover:shadow-md transition-all duration-300">
+<h3 class="text-xs font-black uppercase tracking-widest text-on-surface-variant mb-5">Stock Insights</h3>
+<div class="space-y-2">
+<span class="text-4xl font-black text-on-surface">142</span>
+<p class="text-sm text-on-surface-variant font-medium">Total units available across 3 regional hubs.</p>
+<div class="mt-4 pt-4 border-t border-outline-variant/10">
+<div class="flex items-center gap-2 text-on-primary-fixed-variant font-bold bg-primary-fixed-dim/30 w-fit px-3 py-1.5 rounded-md">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">trending_up</span>
+<span class="text-sm">+12% Velocity vs Last Month</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Stock History Timeline -->
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-sm ghost-border">
+<div class="flex justify-between items-center mb-8">
+<h3 class="text-xs font-black uppercase tracking-widest text-on-surface-variant">Stock History Timeline</h3>
+<button class="text-xs font-bold text-surface-tint hover:underline cursor-pointer">Download CSV</button>
+</div>
+<div class="space-y-8 relative before:absolute before:inset-y-0 before:left-[11px] before:w-[2px] before:bg-surface-container">
+<div class="relative pl-10 group">
+<div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-primary-fixed-dim flex items-center justify-center ring-4 ring-surface-container-lowest group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-xs text-on-primary-fixed-variant" style="font-variation-settings: 'FILL' 1;">add</span>
+</div>
+<div class="flex justify-between items-start">
+<div>
+<p class="text-sm font-bold text-on-surface">Inbound Shipment #8821</p>
+<p class="text-xs text-on-surface-variant mt-1 font-medium">Hub-01 Central Logistics</p>
+</div>
+<div class="text-right">
+<span class="text-sm font-bold text-on-primary-fixed-variant bg-primary-fixed-dim/30 px-2 py-0.5 rounded">+24 units</span>
+<p class="text-[10px] text-on-surface-variant mt-1">Oct 12, 14:30</p>
+</div>
+</div>
+</div>
+<div class="relative pl-10 group">
+<div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-error-container flex items-center justify-center ring-4 ring-surface-container-lowest group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-xs text-error" style="font-variation-settings: 'FILL' 1;">remove</span>
+</div>
+<div class="flex justify-between items-start">
+<div>
+<p class="text-sm font-bold text-on-surface">Order Fulfillment - TechCorp</p>
+<p class="text-xs text-on-surface-variant mt-1 font-medium">Direct Dispatch Hub-02</p>
+</div>
+<div class="text-right">
+<span class="text-sm font-bold text-error bg-error-container/50 px-2 py-0.5 rounded">-8 units</span>
+<p class="text-[10px] text-on-surface-variant mt-1">Oct 10, 09:15</p>
+</div>
+</div>
+</div>
+<div class="relative pl-10 group">
+<div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-primary-fixed-dim flex items-center justify-center ring-4 ring-surface-container-lowest group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-xs text-on-primary-fixed-variant" style="font-variation-settings: 'FILL' 1;">inventory</span>
+</div>
+<div class="flex justify-between items-start">
+<div>
+<p class="text-sm font-bold text-on-surface">Cycle Count Adjustment</p>
+<p class="text-xs text-on-surface-variant mt-1 font-medium">Stock Verification Hub-01</p>
+</div>
+<div class="text-right">
+<span class="text-sm font-bold text-on-primary-fixed-variant bg-primary-fixed-dim/30 px-2 py-0.5 rounded">+2 units</span>
+<p class="text-[10px] text-on-surface-variant mt-1">Oct 08, 17:45</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Warehouse Allocation (Right Column) -->
+<div class="lg:col-span-5 space-y-8">
+<!-- Global Distribution Card -->
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-sm ghost-border">
+<h3 class="text-xs font-black uppercase tracking-widest text-on-surface-variant mb-6">Warehouse Distribution</h3>
+<div class="space-y-4">
+<!-- Warehouse Row -->
+<div class="p-5 rounded-xl bg-surface-container-low flex items-center justify-between border-l-4 border-surface-tint hover:bg-surface-container transition-colors cursor-pointer">
+<div>
+<p class="text-sm font-bold text-on-surface">North Regional Hub (HUB-01)</p>
+<p class="text-xs text-on-surface-variant mt-1 font-medium">Chicago, IL</p>
+</div>
+<div class="text-right">
+<p class="text-2xl font-black">84</p>
+<span class="text-[10px] uppercase font-black text-on-primary-fixed-variant px-2.5 py-0.5 bg-primary-fixed-dim/30 rounded-md border border-primary-fixed-dim">In-Stock</span>
+</div>
+</div>
+<!-- Warehouse Row -->
+<div class="p-5 rounded-xl bg-error-container/10 flex items-center justify-between border-l-4 border-error hover:bg-error-container/20 transition-colors cursor-pointer">
+<div>
+<p class="text-sm font-bold text-on-surface">West Coast Logistics (HUB-02)</p>
+<p class="text-xs text-on-surface-variant mt-1 font-medium">San Jose, CA</p>
+</div>
+<div class="text-right">
+<p class="text-2xl font-black text-error">12</p>
+<span class="text-[10px] uppercase font-black text-error px-2.5 py-0.5 bg-error-container rounded-md border border-error/20">Low Stock</span>
+</div>
+</div>
+<!-- Warehouse Row -->
+<div class="p-5 rounded-xl bg-surface-container-low flex items-center justify-between border-l-4 border-surface-tint hover:bg-surface-container transition-colors cursor-pointer">
+<div>
+<p class="text-sm font-bold text-on-surface">East Coast Fulfillment (HUB-03)</p>
+<p class="text-xs text-on-surface-variant mt-1 font-medium">Newark, NJ</p>
+</div>
+<div class="text-right">
+<p class="text-2xl font-black">46</p>
+<span class="text-[10px] uppercase font-black text-on-primary-fixed-variant px-2.5 py-0.5 bg-primary-fixed-dim/30 rounded-md border border-primary-fixed-dim">In-Stock</span>
+</div>
+</div>
+</div>
+<!-- Mini Map Visual -->
+<div class="mt-8 h-48 rounded-xl overflow-hidden relative">
+<img alt="Map distribution" class="w-full h-full object-cover grayscale opacity-60" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQEm-jFmlHggZ5Hc9t9RMTqnvorDvJsauycgtVnvoDBJMEhe_2nhLY8rWsxQPv5O-oTNnA55utHIFVKuBaY9hOAnk70ZZFfRAykcQqi4RVV89mKLaK2wYxr3ah3c6gTdOJg_tGxBuu4jwGjlXZCNUZsW9Wp8GvdYcp8jLQ3J6Z9DWLf8SFl8sMPeoWrkU3A_vK9Ivkjt4IILcwizoUozxmBp9Ob9TpEYbNoVcuDiegjRA85IhV9kzodCblIIvTaiE3kdKScqqRivJP"/>
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="glass-panel px-5 py-2.5 rounded-full border border-outline-variant/30 flex items-center gap-2 shadow-sm">
+<span class="w-2.5 h-2.5 bg-surface-tint rounded-full animate-pulse"></span>
+<span class="text-xs font-bold tracking-tight">Active Supply Chain</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Supply Chain Velocity (Pulse) -->
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-sm ghost-border">
+<h3 class="text-xs font-black uppercase tracking-widest text-on-surface-variant mb-5">7-Day Inventory Velocity</h3>
+<div class="h-24 flex items-end gap-2 px-2">
+<div class="flex-1 bg-surface-container-high hover:bg-primary rounded-t-sm h-[40%] transition-all duration-300 cursor-pointer"></div>
+<div class="flex-1 bg-surface-container-high hover:bg-primary rounded-t-sm h-[55%] transition-all duration-300 cursor-pointer"></div>
+<div class="flex-1 bg-surface-container-high hover:bg-primary rounded-t-sm h-[45%] transition-all duration-300 cursor-pointer"></div>
+<div class="flex-1 bg-surface-tint rounded-t-sm h-[75%] shadow-sm"></div>
+<div class="flex-1 bg-surface-tint rounded-t-sm h-[90%] shadow-sm"></div>
+<div class="flex-1 bg-surface-tint rounded-t-sm h-[65%] shadow-sm"></div>
+<div class="flex-1 bg-surface-tint rounded-t-sm h-[85%] shadow-sm"></div>
+</div>
+<div class="flex justify-between mt-4 px-1 text-[10px] font-black text-on-surface-variant uppercase tracking-widest">
+<span>Mon</span>
+<span>Tue</span>
+<span>Wed</span>
+<span>Thu</span>
+<span>Fri</span>
+<span>Sat</span>
+<span>Sun</span>
+</div>
+<div class="mt-6 flex items-start gap-3 p-4 rounded-xl bg-surface-container-low border border-outline-variant/10">
+<span class="material-symbols-outlined text-surface-tint">info</span>
+<p class="text-xs leading-relaxed text-on-surface-variant font-medium">High velocity detected. Automated re-order threshold reached for Warehouse HUB-02.</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body>
+</html>

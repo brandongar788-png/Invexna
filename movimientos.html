@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Monolith Inventory - Movement Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-low": "#f2f4f6",
+              "on-error": "#ffffff",
+              "on-primary-fixed-variant": "#003ea8",
+              "on-background": "#191c1e",
+              "surface-bright": "#f7f9fb",
+              "on-primary": "#ffffff",
+              "on-secondary-fixed-variant": "#3a485b",
+              "tertiary-fixed": "#ffddb8",
+              "outline": "#76777d",
+              "on-tertiary-fixed-variant": "#653e00",
+              "inverse-surface": "#2d3133",
+              "surface-container-highest": "#e0e3e5",
+              "primary-container": "#00174b",
+              "on-primary-fixed": "#00174b",
+              "secondary-container": "#d5e3fc",
+              "error-container": "#ffdad6",
+              "tertiary-fixed-dim": "#ffb95f",
+              "surface-container-high": "#e6e8ea",
+              "tertiary-container": "#2a1700",
+              "secondary": "#515f74",
+              "on-secondary-container": "#57657a",
+              "on-tertiary-fixed": "#2a1700",
+              "tertiary": "#000000",
+              "on-tertiary-container": "#b87500",
+              "on-surface-variant": "#45464d",
+              "primary-fixed-dim": "#b4c5ff",
+              "secondary-fixed-dim": "#b9c7df",
+              "background": "#f7f9fb",
+              "primary": "#000000",
+              "surface-tint": "#0053db",
+              "surface-container": "#eceef0",
+              "inverse-on-surface": "#eff1f3",
+              "surface-container-lowest": "#ffffff",
+              "on-secondary-fixed": "#0d1c2e",
+              "surface": "#f7f9fb",
+              "error": "#ba1a1a",
+              "on-error-container": "#93000a",
+              "outline-variant": "#c6c6cd",
+              "inverse-primary": "#b4c5ff",
+              "on-secondary": "#ffffff",
+              "on-primary-container": "#497cff",
+              "surface-variant": "#e0e3e5",
+              "primary-fixed": "#dbe1ff",
+              "surface-dim": "#d8dadc",
+              "on-tertiary": "#ffffff",
+              "on-surface": "#191c1e",
+              "secondary-fixed": "#d5e3fc"
+            },
+            borderRadius: {
+              DEFAULT: "0.5rem",
+              lg: "0.75rem",
+              xl: "1rem",
+              "2xl": "1.25rem"
+            },
+            fontFamily: {
+              headline: ["Inter"],
+              body: ["Inter"],
+              label: ["Inter"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+    body { font-family: 'Inter', sans-serif; }
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .ghost-border {
+        outline: 1px solid rgba(198, 198, 205, 0.25);
+        outline-offset: -1px;
+        border-radius: 12px;
+    }
+    .glass-overlay {
+        background-color: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(20px);
+    }
+    /* Modal hidden by default — toggle with JS */
+    #movementModal { display: none; }
+    #movementModal.active { display: flex; }
+</style>
+</head>
+<body class="bg-background text-on-surface antialiased">
+<!-- Sidebar Navigation -->
+<aside class="fixed left-0 top-0 h-screen flex flex-col py-6 bg-surface-container-lowest border-r border-outline-variant/20 w-64 z-50">
+<div class="px-6 mb-10">
+<h1 class="text-xl font-black uppercase tracking-widest text-on-surface">Inventory Pro</h1>
+<p class="text-[10px] text-primary font-bold tracking-widest mt-1">ENTERPRISE TIER</p>
+</div>
+<nav class="flex-1 space-y-2 px-3">
+<a class="flex items-center px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg transition-all duration-200 cursor-pointer" href="dashboard.html">
+<span class="material-symbols-outlined mr-3">dashboard</span>
+<span class="text-sm font-medium tracking-wide">Dashboard</span>
+</a>
+<a class="flex items-center px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg transition-all duration-200 cursor-pointer" href="catalogo.html">
+<span class="material-symbols-outlined mr-3">inventory_2</span>
+<span class="text-sm font-medium tracking-wide">Product Catalog</span>
+</a>
+<a class="flex items-center px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg transition-all duration-200 cursor-pointer" href="detalle.html">
+<span class="material-symbols-outlined mr-3">analytics</span>
+<span class="text-sm font-medium tracking-wide">Product Detail</span>
+</a>
+<!-- Active State: Shipments/Movements -->
+<a class="flex items-center px-4 py-3 border-l-4 border-primary text-primary bg-primary-fixed/30 rounded-r-lg transition-all ease-in-out cursor-pointer font-semibold" href="#">
+<span class="material-symbols-outlined mr-3">local_shipping</span>
+<span class="text-sm tracking-wide">Shipments</span>
+</a>
+</nav>
+<div class="px-4 pt-6 border-t border-outline-variant/10 space-y-1">
+<a class="flex items-center px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg transition-colors cursor-pointer" href="#">
+<span class="material-symbols-outlined mr-3">help</span>
+<span class="text-sm font-medium">Support</span>
+</a>
+<a class="flex items-center px-4 py-3 text-on-surface-variant hover:text-error hover:bg-error-container rounded-lg transition-colors cursor-pointer" href="#">
+<span class="material-symbols-outlined mr-3">logout</span>
+<span class="text-sm font-medium">Log Out</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-64 min-h-screen">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-40 bg-surface-container-lowest/80 backdrop-blur-md flex justify-between items-center w-full px-8 h-20 border-b border-outline-variant/20">
+<div class="flex items-center gap-4">
+<h2 class="text-xl font-black tracking-tight text-on-surface">Monolith Inventory</h2>
+<div class="h-5 w-[1px] bg-outline-variant/30"></div>
+<div class="flex items-center text-sm font-medium text-on-surface-variant">
+<span class="material-symbols-outlined text-sm mr-1.5">history</span>
+                    Movement Ledger
+                </div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-md">search</span>
+<input class="bg-surface-container-low border border-outline-variant/30 rounded-full pl-10 pr-4 py-2 text-sm w-64 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" placeholder="Search movements..." type="text"/>
+</div>
+<button class="p-2.5 rounded-full text-on-surface-variant hover:bg-surface-container-high transition-colors cursor-pointer outline-none relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2.5 h-2.5 bg-error rounded-full border-2 border-surface-container-lowest"></span>
+</button>
+<button class="p-2.5 rounded-full text-on-surface-variant hover:bg-surface-container-high transition-colors cursor-pointer outline-none">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-outline-variant/50 hover:ring-primary transition-all cursor-pointer">
+<img alt="User profile" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDdf77euJ0qaOUpMpSM8_-KTV4CMlplcASxDnRNGdMbRlJ9viypk9xQftz2bTGzvoshx1TRxR9L70P3bt99k59NEo7FkAFiLWknhHKqic8jGTlCED9NJhLv7QSqLOC1yiCn9pLvT0SXIzhh_b6LYRyVZfazLiIEZrutR4n0W8sqb_kWMT7f2jW_M0-qfpJpVBodlXFI0pD8Qr5e70znGIcqrVTaK0k9pJHfAedw3WR4gP3I4RR78vdO7ob1hJxe9pzq3Rh1Gbio3xHE"/>
+</div>
+</div>
+</header>
+<div class="p-8">
+<!-- Summary Header Bento Section -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
+<div class="lg:col-span-8 p-8 rounded-xl bg-surface-container-lowest shadow-sm ghost-border flex flex-col justify-between">
+<div>
+<h3 class="text-3xl font-extrabold text-on-surface tracking-tight mb-2">Inventory Velocity</h3>
+<p class="text-on-surface-variant text-sm max-w-lg font-medium">Track all inbound acquisitions and outbound fulfillments across the global supply chain with real-time institutional accuracy.</p>
+</div>
+<div class="mt-8 flex gap-12">
+<div>
+<p class="text-[10px] uppercase tracking-widest font-black text-on-surface-variant mb-1">Active Shipments</p>
+<p class="text-3xl font-black text-on-surface">1,284</p>
+</div>
+<div>
+<p class="text-[10px] uppercase tracking-widest font-black text-on-surface-variant mb-1">Pending Returns</p>
+<p class="text-3xl font-black text-error">42</p>
+</div>
+<div>
+<p class="text-[10px] uppercase tracking-widest font-black text-on-surface-variant mb-1">Avg. Cycle Time</p>
+<p class="text-3xl font-black text-surface-tint">4.2h</p>
+</div>
+</div>
+</div>
+<div class="lg:col-span-4 p-8 rounded-xl bg-primary-container text-on-primary-container flex flex-col justify-center items-center text-center shadow-md ghost-border">
+<span class="material-symbols-outlined text-4xl mb-4 text-on-primary-container">add_box</span>
+<h4 class="text-lg font-bold mb-2 text-white">Log New Activity</h4>
+<p class="text-xs text-white/70 mb-6 px-4 font-medium">Manually record stock adjustments or direct transfers into the primary ledger.</p>
+<button onclick="document.getElementById('movementModal').classList.add('active')" class="bg-white text-primary px-6 py-3 rounded-lg font-bold text-sm hover:scale-105 active:scale-95 transition-all shadow-lg cursor-pointer">
+                        Record New Movement
+                    </button>
+</div>
+</div>
+<!-- Main Data Table Container -->
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm border border-outline-variant/10">
+<div class="px-8 py-6 flex justify-between items-center border-b border-outline-variant/10">
+<h3 class="font-black text-lg text-on-surface">Recent Transactions</h3>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-container-lowest text-xs font-bold text-on-surface-variant border border-outline-variant/30 hover:bg-surface-container transition-colors cursor-pointer shadow-sm">
+<span class="material-symbols-outlined text-sm">filter_list</span> Filter
+                        </button>
+<button class="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-container-lowest text-xs font-bold text-on-surface-variant border border-outline-variant/30 hover:bg-surface-container transition-colors cursor-pointer shadow-sm">
+<span class="material-symbols-outlined text-sm">download</span> Export CSV
+                        </button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-container/50">
+<th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Movement ID</th>
+<th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Asset Item</th>
+<th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Quantity</th>
+<th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Type</th>
+<th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Reason</th>
+<th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Status</th>
+<th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant text-right">Timestamp</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/10">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors cursor-pointer group">
+<td class="px-6 py-5 font-mono text-xs text-on-surface-variant">MV-8923-X</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 bg-surface-container-high rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-sm text-on-surface-variant">precision_manufacturing</span>
+</div>
+<span class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors">Piston Assembly K-4</span>
+</div>
+</td>
+<td class="px-6 py-5 text-sm font-bold text-on-primary-fixed-variant">+150</td>
+<td class="px-6 py-5">
+<span class="inline-flex items-center gap-1 text-[10px] font-black text-on-primary-fixed-variant bg-primary-fixed-dim/30 px-2.5 py-1 rounded-md uppercase border border-primary-fixed-dim tracking-wider">Inbound</span>
+</td>
+<td class="px-6 py-5 text-xs text-on-surface-variant font-medium">Restock from Supplier</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-surface-tint"></span>
+<span class="text-[10px] font-black uppercase text-surface-tint">Completed</span>
+</div>
+</td>
+<td class="px-6 py-5 text-xs text-on-surface-variant text-right font-medium">Oct 24, 14:20</td>
+</tr>
+<!-- Row 2 -->
+<tr class="bg-surface-container-low/20 hover:bg-surface-container-low/50 transition-colors cursor-pointer group">
+<td class="px-6 py-5 font-mono text-xs text-on-surface-variant">MV-8924-B</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 bg-surface-container-high rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-sm text-on-surface-variant">laptop_mac</span>
+</div>
+<span class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors">Terminal Station v2</span>
+</div>
+</td>
+<td class="px-6 py-5 text-sm font-bold text-secondary">-12</td>
+<td class="px-6 py-5">
+<span class="inline-flex items-center gap-1 text-[10px] font-black text-secondary px-2.5 py-1 rounded-md uppercase bg-secondary-container border border-secondary/20 tracking-wider">Outbound</span>
+</td>
+<td class="px-6 py-5 text-xs text-on-surface-variant font-medium">Store Deployment</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-on-tertiary-container"></span>
+<span class="text-[10px] font-black uppercase text-on-tertiary-container">Pending</span>
+</div>
+</td>
+<td class="px-6 py-5 text-xs text-on-surface-variant text-right font-medium">Oct 24, 16:45</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors cursor-pointer group">
+<td class="px-6 py-5 font-mono text-xs text-on-surface-variant">MV-8925-C</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 bg-surface-container-high rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-sm text-on-surface-variant">cable</span>
+</div>
+<span class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors">Fiber Optic Coil (2km)</span>
+</div>
+</td>
+<td class="px-6 py-5 text-sm font-bold text-on-surface-variant">+5</td>
+<td class="px-6 py-5">
+<span class="inline-flex items-center gap-1 text-[10px] font-black text-on-primary-fixed-variant bg-primary-fixed-dim/30 px-2.5 py-1 rounded-md uppercase border border-primary-fixed-dim tracking-wider">Inbound</span>
+</td>
+<td class="px-6 py-5 text-xs text-on-surface-variant font-medium">Return Merchandise</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-error animate-pulse"></span>
+<span class="text-[10px] font-black uppercase text-error">Cancelled</span>
+</div>
+</td>
+<td class="px-6 py-5 text-xs text-on-surface-variant text-right font-medium">Oct 23, 09:12</td>
+</tr>
+<!-- Row 4 -->
+<tr class="bg-surface-container-low/20 hover:bg-surface-container-low/50 transition-colors cursor-pointer group">
+<td class="px-6 py-5 font-mono text-xs text-on-surface-variant">MV-8926-M</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 bg-surface-container-high rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-sm text-on-surface-variant">settings_input_component</span>
+</div>
+<span class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors">Circuit Board G-Series</span>
+</div>
+</td>
+<td class="px-6 py-5 text-sm font-bold text-on-primary-fixed-variant">+2,400</td>
+<td class="px-6 py-5">
+<span class="inline-flex items-center gap-1 text-[10px] font-black text-on-primary-fixed-variant bg-primary-fixed-dim/30 px-2.5 py-1 rounded-md uppercase border border-primary-fixed-dim tracking-wider">Inbound</span>
+</td>
+<td class="px-6 py-5 text-xs text-on-surface-variant font-medium">Warehouse Transfer</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-surface-tint"></span>
+<span class="text-[10px] font-black uppercase text-surface-tint">Completed</span>
+</div>
+</td>
+<td class="px-6 py-5 text-xs text-on-surface-variant text-right font-medium">Oct 22, 11:30</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="px-6 py-5 border-t border-outline-variant/10 flex items-center justify-between">
+<p class="text-xs text-on-surface-variant font-medium">Showing <span class="text-on-surface font-bold">1-10</span> of 4,821 movements</p>
+<div class="flex gap-2">
+<button class="w-9 h-9 flex items-center justify-center rounded-lg border border-outline-variant/30 text-on-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer"><span class="material-symbols-outlined text-sm">chevron_left</span></button>
+<button class="w-9 h-9 flex items-center justify-center rounded-lg bg-primary text-on-primary text-xs font-bold cursor-pointer">1</button>
+<button class="w-9 h-9 flex items-center justify-center rounded-lg border border-outline-variant/30 text-on-surface-variant hover:bg-surface-container-low transition-colors text-xs font-bold cursor-pointer">2</button>
+<button class="w-9 h-9 flex items-center justify-center rounded-lg border border-outline-variant/30 text-on-surface-variant hover:bg-surface-container-low transition-colors text-xs font-bold cursor-pointer">3</button>
+<button class="w-9 h-9 flex items-center justify-center rounded-lg border border-outline-variant/30 text-on-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer"><span class="material-symbols-outlined text-sm">chevron_right</span></button>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+<!-- Movement Record Modal (Hidden by default) -->
+<div id="movementModal" class="fixed inset-0 z-[60] items-center justify-center bg-black/30 backdrop-blur-sm px-4">
+<div class="w-full max-w-xl bg-surface-container-lowest rounded-2xl shadow-2xl overflow-hidden mx-auto mt-[10vh]">
+<div class="px-8 py-6 bg-surface-container-low/50 flex justify-between items-center border-b border-outline-variant/10">
+<div>
+<h3 class="text-xl font-black text-on-surface">Record New Movement</h3>
+<p class="text-xs text-on-surface-variant font-medium mt-1">Update stock levels with institutional precision.</p>
+</div>
+<button onclick="document.getElementById('movementModal').classList.remove('active')" class="p-2 hover:bg-surface-container-high rounded-full transition-colors cursor-pointer outline-none">
+<span class="material-symbols-outlined text-on-surface-variant">close</span>
+</button>
+</div>
+<form class="p-8 space-y-6">
+<div class="grid grid-cols-2 gap-6">
+<div class="col-span-2">
+<label class="block text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2">Item Asset</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">inventory_2</span>
+<select class="w-full bg-surface-container-low border border-outline-variant/20 rounded-lg pl-10 pr-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none cursor-pointer">
+<option>Select item from catalog...</option>
+<option>Piston Assembly K-4</option>
+<option>Terminal Station v2</option>
+<option>Fiber Optic Coil (2km)</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2">Quantity</label>
+<input class="w-full bg-surface-container-low border border-outline-variant/20 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none" placeholder="0" type="number"/>
+</div>
+<div>
+<label class="block text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2">Movement Type</label>
+<div class="flex gap-2 p-1 bg-surface-container-low rounded-lg border border-outline-variant/20">
+<button class="flex-1 py-2.5 rounded-md text-xs font-bold uppercase transition-all bg-primary text-on-primary shadow-sm cursor-pointer" type="button">Inbound</button>
+<button class="flex-1 py-2.5 rounded-md text-xs font-bold uppercase transition-all text-on-surface-variant hover:bg-surface-container cursor-pointer" type="button">Outbound</button>
+</div>
+</div>
+<div class="col-span-2">
+<label class="block text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2">Reason for Adjustment</label>
+<textarea class="w-full bg-surface-container-low border border-outline-variant/20 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none" placeholder="Describe the reason for this manual entry..." rows="3"></textarea>
+</div>
+</div>
+<div class="pt-4 flex gap-3">
+<button onclick="document.getElementById('movementModal').classList.remove('active')" class="flex-1 py-3 border border-outline-variant/30 text-sm font-bold rounded-lg hover:bg-surface-container-low transition-colors cursor-pointer" type="button">Discard Draft</button>
+<button class="flex-1 py-3 bg-primary text-on-primary text-sm font-bold rounded-lg shadow-lg hover:scale-[1.02] active:scale-95 transition-all cursor-pointer" type="submit">Commit to Ledger</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- Floating Action Pulse (Bottom Right) -->
+<div class="fixed bottom-8 right-8 flex flex-col items-end gap-3 z-40">
+<div class="bg-surface-container-lowest/90 backdrop-blur-md px-4 py-2.5 rounded-full shadow-lg border border-outline-variant/20 flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-surface-tint animate-pulse"></span>
+<span class="text-[10px] font-black uppercase tracking-tight text-on-surface-variant">Live Ledger Sync Active</span>
+</div>
+</div>
+</body>
+</html>
